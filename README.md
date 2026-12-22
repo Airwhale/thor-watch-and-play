@@ -1,0 +1,27 @@
+# Thor Watch and Play
+
+A small app for the **AYN Thor** dual-screen handheld: play a game on one screen while a video plays on the other.
+
+Pick a video app (YouTube, Netflix, Prime Video, Disney+, Plex, Twitch, VLC, Chrome and others, whichever are installed), then a layout:
+
+- **Game on top, video below**: best for most games.
+- **Video on top, game below**: best for Game Boy, Game Gear and other small-screen games.
+- **Back to normal**: [ES-DE](https://es-de.org) on top, ES-DE Companion below.
+
+It works with touch or the controller.
+
+## How it works
+
+ES-DE opens each game on the screen it is on itself, so the app starts the video app on one display and moves ES-DE to the other with `ActivityOptions.setLaunchDisplayId`. ES-DE is started last because Android gives the controller to the screen that was started or touched last. Both apps keep their own sound.
+
+[Thor Focus Guard](https://github.com/Airwhale/thor-focus-guard) 3.4 or newer goes well with it: it stops stray touches on the video screen from taking the controller away from the game.
+
+From a PC: `adb shell am start -n local.thor.watchandplay/.MainActivity --es layout game_bottom --es video com.google.android.youtube` (`layout` is `game_top`, `game_bottom` or `normal`).
+
+## Build
+
+`build.sh` builds and signs the APK without Gradle, using the Android SDK command-line tools. It expects a portable JDK 17 and SDK under `C:\game\tools\android-build`; change the `T=` line to point at yours. A signing key is created on the first build and is never committed.
+
+## Licence
+
+MIT
