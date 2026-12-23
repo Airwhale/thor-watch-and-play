@@ -2,7 +2,7 @@
 
 A small app for the **AYN Thor** dual-screen handheld: play a game on one screen while a video plays on the other.
 
-Pick a video app (YouTube, Netflix, Prime Video, Disney+, Plex, Twitch, VLC, Chrome and others, whichever are installed), then a layout:
+Pick a video app (YouTube, Netflix, Prime Video, Disney+, Paramount+, Plex, Twitch, VLC, Chrome and others, whichever are installed), then a layout. Disney+, Paramount+ and Prime Video have a "Get" tile that opens the Play Store while they are not installed.
 
 - **Game on top, video below**: best for most games.
 - **Video on top, game below**: best for Game Boy, Game Gear and other small-screen games.
@@ -17,6 +17,17 @@ ES-DE opens each game on the screen it is on itself, so the app starts the video
 [Thor Focus Guard](https://github.com/Airwhale/thor-focus-guard) 3.4 or newer goes well with it: it stops stray touches on the video screen from taking the controller away from the game.
 
 From a PC: `adb shell am start -n local.thor.watchandplay/.MainActivity --es layout game_bottom --es video com.google.android.youtube` (`layout` is `game_top`, `game_bottom` or `normal`).
+
+## Video apps that turn the screen sideways
+
+YouTube, Netflix and others ask for portrait, as on a phone. Make both screens ignore that once, from a PC:
+
+```
+adb shell cmd window set-ignore-orientation-request -d 0 true
+adb shell cmd window set-ignore-orientation-request -d 4 true
+```
+
+`4` is the bottom screen. `false` puts it back.
 
 ## Build
 

@@ -39,14 +39,18 @@ public class MainActivity extends Activity {
     private static final String COMPANION = "com.esde.companion";
     private static final String[] VIDEO_APPS = {
             "com.google.android.youtube", "com.netflix.mediaclient", "com.amazon.avod.thirdpartyclient",
-            "com.disney.disneyplus", "com.hulu.plus", "com.wbd.stream", "com.hbo.hbonow", "com.plexapp.android",
+            "com.disney.disneyplus", "com.cbs.app", "com.hulu.plus", "com.wbd.stream", "com.hbo.hbonow", "com.plexapp.android",
             "tv.twitch.android.app", "org.videolan.vlc", "com.crunchyroll.crunchyroid", "com.apple.atve.androidtv.appletv",
             "com.google.android.youtube.tv", "com.android.chrome"};
+    /** Shown dimmed while not installed; choosing one opens its Play Store page. */
+    private static final String[][] OFFERED = {
+            {"com.disney.disneyplus", "Disney+"}, {"com.cbs.app", "Paramount+"}, {"com.amazon.avod.thirdpartyclient", "Prime Video"}};
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final List<View> tiles = new ArrayList<>();
     private SharedPreferences prefs;
     private String video;
+    private List<String> shown = new ArrayList<>();
 
     @Override
     protected void onCreate(Bundle state) {
@@ -54,6 +58,19 @@ public class MainActivity extends Activity {
         prefs = getSharedPreferences("settings", MODE_PRIVATE);
         build();
         handle(getIntent());
+    }
+
+    /** Coming back from the Play Store: show newly installed apps as normal tiles. */
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (!installed().equals(shown)) build();
+    }
+
+    private List<String> installed() {
+        List<String> found = new ArrayList<>();
+        for (String p : VIDEO_APPS) if (getPackageManager().getLaunchIntentForPackage(p) != null) found.add(p);
+        return found;
     }
 
     @Override
@@ -109,8 +126,9 @@ public class MainActivity extends Activity {
         LinearLayout row = new LinearLayout(this);
         row.setPadding(0, dp(16), 0, dp(16));
         final PackageManager pm = getPackageManager();
-        final List<String> found = new ArrayList<>();
-        for (String p : VIDEO_APPS) if (pm.getLaunchIntentForPackage(p) != null) found.add(p);
+        final List<String> found = installed();
+        shown = found;
+        tiles.clear();
         video = prefs.getString("video", found.isEmpty() ? null : found.get(0));
         if (!found.contains(video) && !found.isEmpty()) video = found.get(0);
         for (final String p : found) {
@@ -147,6 +165,7 @@ public class MainActivity extends Activity {
             row.addView(tile, lp);
             tiles.add(tile);
         }
+        for (final String[] app : OFFERED) if (!found.contains(app[0])) row.addView(storeTile(app[0], app[1]));
         android.widget.HorizontalScrollView hs = new android.widget.HorizontalScrollView(this);
         hs.addView(row);
         col.addView(hs);
@@ -161,6 +180,43 @@ public class MainActivity extends Activity {
         sv.setFillViewport(true);
         sv.addView(col);
         setContentView(sv);
+    }
+
+    private View storeTile(final String pkg, final String label) {
+        LinearLayout tile = new LinearLayout(this);
+        tile.setOrientation(LinearLayout.VERTICAL);
+        tile.setGravity(Gravity.CENTER);
+        tile.setFocusable(true);
+        tile.setClickable(true);
+        tile.setPadding(dp(10), dp(10), dp(10), dp(8));
+        tile.setBackground(card(0xFF182028, false));
+        TextView get = text("Get", 15, 0xFFB8C4CE, true);
+        get.setGravity(Gravity.CENTER);
+        GradientDrawable ring = new GradientDrawable();
+        ring.setColor(0xFF24303B);
+        ring.setCornerRadius(dp(26));
+        get.setBackground(ring);
+        tile.addView(get, new LinearLayout.LayoutParams(dp(52), dp(52)));
+        TextView name = text(label, 12, 0xFFB8C4CE, false);
+        name.setGravity(Gravity.CENTER);
+        name.setMaxLines(1);
+        tile.addView(name);
+        tile.setContentDescription("Get " + label + " from the Play Store");
+        tile.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                try {
+                    startActivity(new Intent(Intent.ACTION_VIEW, android.net.Uri.parse("market://details?id=" + pkg)));
+                } catch (Exception e) {
+                    Log.e(TAG, "no store for " + pkg, e);
+                    Toast.makeText(MainActivity.this, "The Play Store could not be opened.", Toast.LENGTH_LONG).show();
+                }
+            }
+        });
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(96), LinearLayout.LayoutParams.WRAP_CONTENT);
+        lp.setMarginEnd(dp(10));
+        tile.setLayoutParams(lp);
+        return tile;
     }
 
     private View choice(String title, String about, int color, final String layout) {
