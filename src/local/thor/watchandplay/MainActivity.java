@@ -48,6 +48,7 @@ public class MainActivity extends Activity {
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final List<View> tiles = new ArrayList<>();
+    private final List<VolumeSlider> sliders = new ArrayList<>();
     private SharedPreferences prefs;
     private String video;
     private List<String> shown = new ArrayList<>();
@@ -65,6 +66,7 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         if (!installed().equals(shown)) build();
+        for (VolumeSlider s : sliders) s.refresh();
     }
 
     private List<String> installed() {
@@ -119,12 +121,12 @@ public class MainActivity extends Activity {
     private void build() {
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
-        col.setPadding(dp(28), dp(20), dp(28), dp(20));
-        col.addView(text("Watch and Play", 26, Color.WHITE, true));
+        col.setPadding(dp(28), dp(8), dp(28), dp(6));
+        col.addView(text("Watch and Play", 22, Color.WHITE, true));
         col.addView(text("Pick what to watch, then where the game goes.", 15, 0xFFB8C4CE, false));
 
         LinearLayout row = new LinearLayout(this);
-        row.setPadding(0, dp(16), 0, dp(16));
+        row.setPadding(0, dp(8), 0, dp(10));
         final PackageManager pm = getPackageManager();
         final List<String> found = installed();
         shown = found;
@@ -172,7 +174,17 @@ public class MainActivity extends Activity {
 
         col.addView(choice("Game on top, video below", "Best for most games. The bottom screen shows the video.", 0xFF24507A, "game_top"));
         col.addView(choice("Video on top, game below", "Best for Game Boy, Game Gear and other small-screen games.", 0xFF2F5D46, "game_bottom"));
-        col.addView(choice("Back to normal", "ES-DE on top, ES-DE Companion below.", 0xFF3A4450, "normal"));
+        View normal = choice("Back to normal", "ES-DE on top, ES-DE Companion below.", 0xFF3A4450, "normal");
+        sliders.clear();
+        if (VolumeSlider.available(this)) {
+            LinearLayout volumes = new LinearLayout(this);
+            volumes.setOrientation(LinearLayout.VERTICAL); // stacked, so the D-pad reaches both
+            volumes.setPadding(0, 0, 0, dp(6));
+            addSlider(volumes, "Top screen", false);
+            addSlider(volumes, "Bottom screen", true);
+            col.addView(volumes);
+        }
+        col.addView(normal);
         paintTiles();
 
         ScrollView sv = new ScrollView(this);
@@ -180,6 +192,13 @@ public class MainActivity extends Activity {
         sv.setFillViewport(true);
         sv.addView(col);
         setContentView(sv);
+    }
+
+    private void addSlider(LinearLayout row, String label, boolean bottom) {
+        VolumeSlider s = new VolumeSlider(this, label, bottom, null);
+        s.setPadding(dp(18), 0, dp(18), 0);
+        sliders.add(s);
+        row.addView(s, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
     }
 
     private View storeTile(final String pkg, final String label) {
@@ -222,7 +241,7 @@ public class MainActivity extends Activity {
     private View choice(String title, String about, int color, final String layout) {
         LinearLayout c = new LinearLayout(this);
         c.setOrientation(LinearLayout.VERTICAL);
-        c.setPadding(dp(18), dp(12), dp(18), dp(12));
+        c.setPadding(dp(18), dp(8), dp(18), dp(8));
         c.setFocusable(true);
         c.setClickable(true);
         c.setBackground(card(color, false));
@@ -236,7 +255,7 @@ public class MainActivity extends Activity {
             }
         });
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        lp.bottomMargin = dp(10);
+        lp.bottomMargin = dp(6);
         c.setLayoutParams(lp);
         return c;
     }

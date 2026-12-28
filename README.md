@@ -10,6 +10,16 @@ Pick a video app (YouTube, Netflix, Prime Video, Disney+, Paramount+, Plex, Twit
 
 It works with touch or the controller.
 
+## Install
+
+Get `WatchAndPlay.apk` from the [latest release](https://github.com/Airwhale/thor-watch-and-play/releases/latest) and open it on the Thor. `ScreenVolume.apk` is optional, see below.
+
+## Volume
+
+With the helper app Thor Screen Volume (`ScreenVolume.apk`), two sliders set the top and bottom screen's volume separately. The bottom level is AYN's own setting (0 to 15); the normal media volume is the top screen's.
+
+The helper has no screen of its own and needs one setup step from a PC, see [screenvolume](screenvolume/README.md). Without it the sliders are simply not shown.
+
 ## How it works
 
 ES-DE opens each game on the screen it is on itself, so the app starts the video app on one display and moves ES-DE to the other with `ActivityOptions.setLaunchDisplayId`. ES-DE is started last because Android gives the controller to the screen that was started or touched last. Both apps keep their own sound.
@@ -31,7 +41,7 @@ adb shell cmd window set-ignore-orientation-request -d 4 true
 
 ## Build
 
-`build.sh` builds and signs the APK without Gradle, using the Android SDK command-line tools. It expects a portable JDK 17 and SDK under `C:\game\tools\android-build`; change the `T=` line to point at yours. A signing key is created on the first build and is never committed.
+`build.sh` builds and signs the APK (`screenvolume/build.sh` does the helper) without Gradle, using the Android SDK command-line tools. It expects a portable JDK 17 and SDK under `C:\game\tools\android-build`; change the `T=` line to point at yours. A signing key is created on the first build and is never committed.
 
 ## Licence
 
