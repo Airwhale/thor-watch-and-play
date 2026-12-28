@@ -20,6 +20,8 @@ With the helper app Thor Screen Volume (`ScreenVolume.apk`), two sliders set the
 
 The helper has no screen of its own and needs one setup step from a PC, see [screenvolume](screenvolume/README.md). Without it the sliders are simply not shown.
 
+With [Thor Focus Guard](https://github.com/Airwhale/thor-focus-guard) 3.8 or newer, touching the video while a game runs shows the same two sliders as **Game** and **Video**, without taking the controller away from the game.
+
 ## How it works
 
 ES-DE opens each game on the screen it is on itself, so the app starts the video app on one display and moves ES-DE to the other with `ActivityOptions.setLaunchDisplayId`. ES-DE is started last because Android gives the controller to the screen that was started or touched last. Both apps keep their own sound.
